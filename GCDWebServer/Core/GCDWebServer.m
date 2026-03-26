@@ -39,6 +39,7 @@
 #endif
 #import <netinet/in.h>
 #import <dns_sd.h>
+#import <fcntl.h>
 
 #import "GCDWebServerPrivate.h"
 
@@ -439,6 +440,7 @@ static inline NSString* _EncodeBase64(NSString* string) {
                         error:(NSError**)error {
   int listeningSocket = socket(useIPv6 ? PF_INET6 : PF_INET, SOCK_STREAM, IPPROTO_TCP);
   if (listeningSocket > 0) {
+    fcntl(listeningSocket, F_SETFD, FD_CLOEXEC);
     int yes = 1;
     setsockopt(listeningSocket, SOL_SOCKET, SO_REUSEADDR, &yes, sizeof(yes));
 
